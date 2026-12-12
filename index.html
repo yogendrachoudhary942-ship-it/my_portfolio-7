@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yogendra Choudhary — Full Stack Developer &amp; Data Analyst</title>
+
+  <!-- Fonts: Anton / Plus Jakarta Sans / Inter / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Early Portrait & Intro Video Handlers (must exist before media tags parse to prevent ReferenceError) -->
+  <script>
+    window.finishAvatarIntroImmediately = function () {
+      if (window.__introCompleted) return;
+      window.__introCompleted = true;
+      var overlay = document.getElementById("avatar-intro-overlay");
+      if (!overlay) return;
+      overlay.classList.add("intro-swipe-away");
+      setTimeout(function () {
+        overlay.style.display = "none";
+      }, 880);
+    };
+
+    window.handleMissingIntroVideo = function () {
+      setTimeout(function () {
+        if (typeof window.finishAvatarIntroImmediately === "function") {
+          window.finishAvatarIntroImmediately();
+        }
+      }, 450);
+    };
+
+    window.handlePortraitLoaded = function (img) {
+      if (!img) return;
+      img.style.opacity = "1";
+      img.style.visibility = "visible";
+      if (typeof window.processHeroCutoutTransparency === "function") {
+        window.processHeroCutoutTransparency(img);
+      }
+    };
+
+    window.handleMissingPortrait = function (img) {
+      if (!img) return;
+      var fallbacks = [
+        "me-standing.webp",
+        "./me-standing.webp",
+        "/me-standing.webp",
+        "me-standing.png",
+        "./me-standing.png",
+        "/me-standing.png",
+        "me-standing.jpg",
+        "./me-standing.jpg",
+        "public/me-standing.webp"
+      ];
+      var attempt = parseInt(img.dataset.fallbackAttempt || "0", 10);
+      if (attempt < fallbacks.length) {
+        img.dataset.fallbackAttempt = String(attempt + 1);
+        img.src = fallbacks[attempt];
+        return;
+      }
+      img.style.opacity = "1";
+    };
+  </script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: "#F7F6F2",
+            surface: "#EFEDE6",
+            obsidian: "#111111",
+            inkMuted: "#55534E",
+            hairline: "#E2E0D8",
+            accentOrange: "#FF4D24",
+            accentCobalt: "#1E3A8A",
+          },
+          fontFamily: {
+            condensed: ['"Anton"', '"Plus Jakarta Sans"', "sans-serif"],
+            display: ['"Plus Jakarta Sans"', '"Inter"', "sans-serif"],
+            sans: ['"Inter"', "sans-serif"],
+            mono: ['"JetBrains Mono"', "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Critical Base Guarantee: Never render blank or hidden on load */
+    html, body {
+      background-color: #F7F6F2 !important;
+      color: #111111 !important;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      opacity: 1 !important;
+      visibility: visible !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background-color: #FF4D24;
+      color: #F7F6F2;
+    }
+
+    /* Architectural Vertical Grid Lines */
+    .bg-architectural-columns {
+      background-image: linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+      background-size: 16.666% 100%;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F6F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C7C4B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #111111;
+    }
+
+    /* =====================================================================
+1. HERO LAYERED PORTRAIT BEHIND TEXT (NO BLACK BOX) + FLOAT ANIMATION
+       ===================================================================== */
+    @keyframes heroFloat {
+      0%, 100% {
+        transform: translate3d(0, 0px, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(0, -14px, 0) rotate(0.55deg);
+      }
+    }
+
+    .hero-cutout-stage {
+      position: absolute;
+      z-index: 10;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      animation: heroFloat 4.8s ease-in-out infinite;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .hero-cutout-visual {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 680px;
+      object-fit: contain;
+      object-position: bottom center;
+      background: transparent !important;
+      filter: drop-shadow(0 22px 28px rgba(17, 17, 17, 0.16));
+      user-select: none;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .hero-upper-headline {
+      position: relative;
+      z-index: 20;
+      font-family: "Anton", "Plus Jakarta Sans", sans-serif;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .hero-tall-line {
+      display: block;
+      transform: scaleY(1.36);
+      transform-origin: left top;
+      line-height: 0.94;
+    }
+
+    .hero-lower-name {
+      position: relative;
+      z-index: 30;
+      font-family: "Anton", "Plus Jakarta Sans", sans-serif;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 14px rgba(247, 246, 242, 0.65);
+    }
+
+    /* =====================================================================
+2. 3D PERSPECTIVE HOVERING BUTTONS
+       ===================================================================== */
+    .btn-3d-stage {
+      perspective: 900px;
+      display: inline-block;
+    }
+
+    .btn-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  background-color 0.2s ease,
+                  color 0.2s ease,
+                  border-color 0.2s ease;
+      box-shadow:
+        0 6px 0 rgba(17, 17, 17, 0.85),
+        0 14px 24px -6px rgba(17, 17, 17, 0.18);
+      will-change: transform;
+    }
+
+    .btn-3d::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.45),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .btn-3d:hover::before {
+      opacity: 1;
+    }
+
+    .btn-3d:hover {
+      box-shadow:
+        0 10px 0 rgba(17, 17, 17, 0.9),
+        0 22px 34px -8px rgba(255, 77, 36, 0.32);
+    }
+
+    .btn-3d:active {
+      transform: translateY(2px) scale(0.98) !important;
+      box-shadow:
+        0 2px 0 rgba(17, 17, 17, 0.9),
+        0 6px 12px -4px rgba(17, 17, 17, 0.2);
+    }
+
+    .btn-3d-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transform: translateZ(14px);
+    }
+
+    /* =====================================================================
+3. SELF-WRITING SCROLL TEXT
+       ===================================================================== */
+    .self-write-char {
+      opacity: 1;
+      transition: opacity 0.14s ease, color 0.14s ease;
+    }
+
+    .js-ready .self-write-char {
+      opacity: 0.14;
+    }
+
+    .js-ready .self-write-char.written {
+      opacity: 1;
+    }
+
+    /* Kinetic Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 30s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Drawers & Modals */
+    .overlay-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .overlay-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-sheet {
+      transform: translateX(100%);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .overlay-backdrop.open .drawer-sheet {
+      transform: translateX(0%);
+    }
+    .modal-sheet {
+      transform: translateY(16px) scale(0.97);
+      opacity: 0;
+      transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .overlay-backdrop.open .modal-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Project Card Lift */
+    .project-card {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.3s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-5px);
+      border-color: #111111;
+      box-shadow: 0 22px 42px -15px rgba(17, 17, 17, 0.12);
+    }
+
+    /* =====================================================================
+4. CURVED 3D CYLINDRICAL CAROUSEL
+       ===================================================================== */
+    .orbital-stage {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      perspective: 1800px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    @media (min-width: 768px) {
+      .orbital-stage {
+        height: 580px;
+      }
+    }
+
+    .cylinder-wheel {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .orbital-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 310px;
+      height: 215px;
+      margin-left: -155px;
+      margin-top: -107px;
+      border-radius: 1.15rem;
+      border: 1.5px solid #E2E0D8;
+      background: #111111;
+      box-shadow: 0 28px 54px -16px rgba(17, 17, 17, 0.25);
+      overflow: hidden;
+      cursor: pointer;
+      backface-visibility: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      text-decoration: none;
+      display: block;
+    }
+
+    @media (min-width: 640px) {
+      .orbital-card {
+        width: 460px;
+        height: 300px;
+        margin-left: -230px;
+        margin-top: -150px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .orbital-card {
+        width: 610px;
+        height: 380px;
+        margin-left: -305px;
+        margin-top: -190px;
+      }
+    }
+
+    .orbital-card:hover {
+      border-color: #FF4D24;
+      box-shadow: 0 34px 64px -14px rgba(255, 77, 36, 0.32);
+    }
+
+    .orbital-card-thumb {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #111111;
+      overflow: hidden;
+    }
+
+    .orbital-card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .orbital-card:hover .orbital-card-thumb img {
+      transform: scale(1.04);
+    }
+
+    .orbital-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(17, 17, 17, 0.72) 0%,
+        rgba(17, 17, 17, 0.2) 52%,
+        rgba(17, 17, 17, 0.12) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    /* =====================================================================
+5. ARCHITECTURAL PORTRAIT AVATAR + FOOTSTEP DOTS INTRO (PAGE 01)
+       ===================================================================== */
+    #avatar-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: #F7F6F2;
+      background-image: linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+      background-size: 16.666% 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.65s ease;
+      will-change: transform, opacity;
+    }
+
+    #avatar-intro-overlay.intro-swipe-away {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .intro-stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      height: 460px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    #intro-dots-svg {
+      position: absolute;
+      left: 0;
+      bottom: 42px;
+      width: 100%;
+      height: 24px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    #intro-video-stage {
+      position: relative;
+      z-index: 25;
+      width: 100%;
+      max-width: 780px;
+      height: 430px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #intro-walk-video {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #intro-walk-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      background: transparent !important;
+      pointer-events: none;
+    }
+
+    #walker-hi-bubble {
+      position: absolute;
+      top: 24px;
+      left: 56%;
+      z-index: 30;
+      opacity: 0;
+      transform: translateY(10px) scale(0.85);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    #walker-hi-bubble.show-hi {
+      opacity: 1;
+      transform: translateY(0px) scale(1);
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-obsidian">
+
+  <!-- Full-Screen Video Intro Overlay -->
+  <div id="avatar-intro-overlay" aria-label="Studio Character Motion Sequence">
+    <div class="mb-2 flex items-center gap-2 rounded-full border border-hairline bg-white/90 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-inkMuted shadow-sm">
+      <span class="h-2 w-2 rounded-full bg-accentOrange"></span>
+      <span>YOGENDRA CHOUDHARY // PORTFOLIO</span>
+    </div>
+
+    <div class="intro-stage-box">
+      <!-- Progressive Black Footstep Dots Path -->
+      <svg id="intro-dots-svg" viewBox="0 0 900 24" preserveAspectRatio="none" aria-hidden="true">
+        <g id="intro-dots-group"></g>
+      </svg>
+
+      <!-- Video Stage: Replace "intro-walk.mp4" below with your video filename or URL -->
+      <div id="intro-video-stage">
+        <video
+          id="intro-walk-video"
+          src="intro-walk.mp4"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+          onended="finishAvatarIntroImmediately()"
+          onerror="handleMissingIntroVideo()"
+        ></video>
+        <canvas id="intro-walk-canvas" aria-hidden="true"></canvas>
+      </div>
+
+      <!-- Crisp "Hii! 👋" Pill -->
+      <div
+        id="walker-hi-bubble"
+        class="rounded-full border border-obsidian bg-obsidian px-4 py-1.5 font-display text-sm font-extrabold tracking-wide text-alabaster shadow-xl"
+      >
+        Hii! 👋
+      </div>
+    </div>
+
+    <button
+      type="button"
+      onclick="finishAvatarIntroImmediately()"
+      class="mt-4 rounded-full border border-hairline bg-white/85 px-4 py-1.5 font-mono text-[11px] font-medium text-inkMuted transition-colors hover:border-obsidian hover:text-obsidian"
+    >
+      Skip Intro →
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-full bg-obsidian px-5 py-3 text-sm font-medium text-alabaster shadow-2xl translate-y-24 opacity-0 transition-all duration-300 pointer-events-none"
+  >
+    <span class="h-2.5 w-2.5 rounded-full bg-accentOrange"></span>
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <!-- =====================================================================
+1. STICKY TOP EDITORIAL HEADER BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 w-full border-b border-hairline bg-alabaster/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-8">
+      <!-- Left Nav: Page 01 & Page 02 Switcher + About / Contact -->
+      <nav class="flex items-center gap-2 sm:gap-4" aria-label="Primary Navigation">
+        <button
+          type="button"
+          id="nav-page-1"
+          onclick="switchPortfolioPage(1)"
+          class="rounded-full border border-obsidian bg-obsidian px-3 py-1 font-mono text-[11px] font-semibold text-alabaster transition-colors sm:text-xs"
+        >
+          Page 01 • Home
+        </button>
+        <button
+          type="button"
+          id="nav-page-2"
+          onclick="switchPortfolioPage(2)"
+          class="rounded-full border border-hairline bg-white px-3 py-1 font-mono text-[11px] font-semibold text-obsidian transition-colors hover:border-obsidian sm:text-xs"
+        >
+          Page 02 • Projects
+        </button>
+        <button
+          type="button"
+          onclick="openAboutDrawer()"
+          class="hidden text-xs font-semibold tracking-wide text-obsidian transition-colors hover:text-accentOrange md:inline sm:text-sm"
+        >
+          About
+        </button>
+        <button
+          type="button"
+          onclick="openContactModal()"
+          class="hidden text-xs font-semibold tracking-wide text-obsidian transition-colors hover:text-accentOrange md:inline sm:text-sm"
+        >
+          Contact
+        </button>
+      </nav>
+
+      <!-- Center Brand Wordmark -->
+      <button
+        type="button"
+        onclick="switchPortfolioPage(1)"
+        class="font-display text-sm font-extrabold uppercase tracking-wider text-obsidian sm:text-base"
+      >
+        YOGENDRA CHOUDHARY
+      </button>
+
+      <!-- Right Contact & 3D Pills -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a
+          href="tel:+919079915993"
+          class="hidden font-mono text-xs text-inkMuted transition-colors hover:text-obsidian xl:inline"
+        >
+          +91 9079915993
+        </a>
+        <span class="hidden font-mono text-xs text-inkMuted xl:inline">•</span>
+        <span class="hidden font-mono text-xs text-inkMuted lg:inline">
+          yogendrachoudhary942@gmail.com
+        </span>
+
+        <div class="btn-3d-stage">
+          <button
+            type="button"
+            id="copy-email-btn"
+            onclick="copyEmailAddress()"
+            class="btn-3d rounded-full border border-obsidian bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian hover:bg-obsidian hover:text-alabaster sm:px-4 sm:py-2"
+          >
+            <span class="btn-3d-inner">
+              <span id="copy-email-label">Copy Email</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="btn-3d-stage hidden sm:inline-block">
+          <a
+            href="https://linkedin.com/in/yogendra-singh-44261633b"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-3d rounded-full border border-obsidian bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian hover:bg-accentCobalt hover:border-accentCobalt hover:text-white sm:px-4 sm:py-2"
+          >
+            <span class="btn-3d-inner">LinkedIn</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative">
+    <!-- =====================================================================
+         PAGE 01: HERO, CAPABILITIES & ENGINEERING PHILOSOPHY
+         ===================================================================== -->
+    <div id="portfolio-page-1" class="block">
+      <!-- =====================================================================
+2. EDITORIAL HERO SECTION (CUTOUT PORTRAIT BEHIND BOLD DISPLAY TYPE)
+           ===================================================================== -->
+      <section
+        id="hero-section"
+        class="relative overflow-hidden border-b border-hairline bg-architectural-columns pt-7 pb-12 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-20"
+      >
+        <div class="relative mx-auto max-w-7xl px-4 sm:px-8">
+          <!-- Top Row: 01 / HERO & Right 3D Status Pills -->
+          <div class="relative z-30 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-semibold uppercase tracking-widest text-inkMuted">
+                PAGE 01 / OVERVIEW
+              </span>
+              <span class="hidden rounded-full border border-hairline bg-white/90 px-3 py-1 font-mono text-[11px] font-medium text-obsidian sm:inline-flex">
+                Dehradun, Uttarakhand, India
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="btn-3d-stage">
+                <button
+                  type="button"
+                  onclick="switchPortfolioPage(2)"
+                  class="btn-3d rounded-full border border-obsidian bg-white px-4 py-1.5 text-xs font-semibold text-obsidian hover:bg-obsidian hover:text-alabaster"
+                >
+                  <span class="btn-3d-inner">Page 02: Projects (4) →</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Stage: Layered Portrait Behind Text + Name in Front -->
+          <div class="relative mt-6 flex min-h-[470px] flex-col justify-between sm:mt-8 sm:min-h-[580px] lg:mt-10 lg:min-h-[650px]">
+            <!-- Portrait Cutout Stage -->
+            <div
+              id="hero-cutout-float"
+              class="hero-cutout-stage right-[-1%] bottom-[-16px] w-[245px] sm:right-[4%] sm:bottom-[-22px] sm:w-[315px] md:right-[7%] lg:right-[9%] lg:bottom-[-26px] lg:w-[360px]"
+            >
+              <img
+                id="hero-photo-img"
+                src="me-standing.webp"
+                alt="Yogendra Choudhary"
+                class="hero-cutout-visual"
+                onload="window.handlePortraitLoaded && window.handlePortraitLoaded(this)"
+                onerror="window.handleMissingPortrait && window.handleMissingPortrait(this)"
+              />
+            </div>
+
+            <!-- LAYER 2 (z-20): UPPER DISPLAY HEADLINE IN FRONT OF PORTRAIT -->
+            <div class="hero-upper-headline w-full pt-4 sm:pt-7">
+              <h1
+                class="flex w-full flex-col gap-3 text-[2.3rem] uppercase tracking-[0.02em] text-obsidian sm:gap-4 sm:text-[3.6rem] sm:tracking-[0.03em] md:gap-5 md:text-[4.55rem] lg:gap-6 lg:text-[5.35rem] lg:tracking-[0.04em]"
+              >
+                <span class="hero-tall-line">FULL STACK DEVELOPER</span>
+                <span class="hero-tall-line">&amp; DATA ANALYST</span>
+              </h1>
+            </div>
+
+            <!-- MIDDLE SPACER + HERO LEFT SNAKE INDICATOR -->
+            <div class="relative z-20 my-6 flex items-center justify-between sm:my-10">
+              <div class="hidden sm:block h-24 w-48 pointer-events-none" aria-hidden="true">
+                <svg class="h-full w-full overflow-visible" viewBox="0 0 180 100" fill="none">
+                  <path
+                    d="M 28 0 L 28 24 C 28 38, 12 38, 12 52 C 12 66, 78 66, 78 80 C 78 92, 46 92, 46 104"
+                    stroke="#111111"
+                    stroke-opacity="0.28"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="46" cy="104" r="11" fill="#FF4D24" fill-opacity="0.22" />
+                  <circle cx="46" cy="104" r="4.5" fill="#FF4D24" />
+                  <circle cx="112" cy="74" r="11" stroke="#111111" stroke-opacity="0.3" stroke-width="1.2" fill="#F7F6F2" />
+                  <circle cx="112" cy="74" r="2.5" fill="#111111" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- LAYER 3 (z-30): LOWER NAME IN FRONT OF PORTRAIT -->
+            <div class="hero-lower-name">
+              <p
+                class="text-[2.35rem] uppercase leading-[0.95] text-obsidian sm:text-[3.85rem] md:text-[4.85rem] lg:text-[5.8rem]"
+              >
+                YOGENDRA CHOUDHARY
+              </p>
+            </div>
+
+            <!-- Bottom Metadata + 3D Action Buttons -->
+            <div class="relative z-30 mt-6 flex flex-col justify-between gap-4 sm:mt-8 lg:flex-row lg:items-end">
+              <div>
+                <p class="font-mono text-xs font-semibold text-obsidian sm:text-sm">
+                  BCA 2027 &nbsp;•&nbsp; Building production web apps, APIs, &amp; data workflows
+                </p>
+
+                <div class="mt-4 flex flex-wrap items-center gap-3.5">
+                  <div class="btn-3d-stage">
+                    <button
+                      type="button"
+                      onclick="openContactModal()"
+                      class="btn-3d rounded-full border border-obsidian bg-white px-6 py-3 text-xs font-bold text-obsidian hover:bg-obsidian hover:text-alabaster sm:text-sm"
+                    >
+                      <span class="btn-3d-inner">
+                        <span>Let’s Talk</span>
+                      </span>
+                    </button>
+                  </div>
+
+                  <div class="btn-3d-stage">
+                    <a
+                      href="#snake-journey"
+                      class="btn-3d rounded-full border border-obsidian bg-white px-6 py-3 text-xs font-bold text-obsidian hover:bg-accentOrange hover:border-accentOrange hover:text-white sm:text-sm"
+                    >
+                      <span class="btn-3d-inner">
+                        <span>↓ Scroll to Explore</span>
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KINETIC TECH STACK MARQUEE -->
+      <div class="relative z-30 overflow-hidden border-b border-hairline bg-obsidian py-3 text-alabaster">
+        <div class="animate-marquee flex items-center gap-8 font-mono text-xs uppercase tracking-widest">
+          <span>NEXT.JS 16 (APP ROUTER)</span>
+          <span class="text-accentOrange">✦</span>
+          <span>REACT 19 &amp; TYPESCRIPT</span>
+          <span class="text-accentOrange">✦</span>
+          <span>PYTHON &amp; FASTAPI</span>
+          <span class="text-accentOrange">✦</span>
+          <span>POSTGRESQL (NEON) &amp; DRIZZLE ORM</span>
+          <span class="text-accentOrange">✦</span>
+          <span>SQL FUNNEL ANALYTICS</span>
+          <span class="text-accentOrange">✦</span>
+          <span>POWER BI KPI DASHBOARDS</span>
+          <span class="text-accentOrange">✦</span>
+          <span>MULTI-AGENT LLM ORCHESTRATION</span>
+          <span class="text-accentOrange">✦</span>
+          <span>DPDP ZERO-PII ARCHITECTURE</span>
+          <span class="text-accentOrange">✦</span>
+          <!-- Seamless Loop Set -->
+          <span>NEXT.JS 16 (APP ROUTER)</span>
+          <span class="text-accentOrange">✦</span>
+          <span>REACT 19 &amp; TYPESCRIPT</span>
+          <span class="text-accentOrange">✦</span>
+          <span>PYTHON &amp; FASTAPI</span>
+          <span class="text-accentOrange">✦</span>
+          <span>POSTGRESQL (NEON) &amp; DRIZZLE ORM</span>
+          <span class="text-accentOrange">✦</span>
+          <span>SQL FUNNEL ANALYTICS</span>
+          <span class="text-accentOrange">✦</span>
+          <span>POWER BI KPI DASHBOARDS</span>
+          <span class="text-accentOrange">✦</span>
+          <span>MULTI-AGENT LLM ORCHESTRATION</span>
+          <span class="text-accentOrange">✦</span>
+          <span>DPDP ZERO-PII ARCHITECTURE</span>
+          <span class="text-accentOrange">✦</span>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+3. SCROLL-DRIVEN SERPENTINE SNAKE LINE & SELF-WRITING TEXT SECTIONS
+           ===================================================================== -->
+      <div id="snake-journey" class="relative overflow-hidden">
+        <!-- Left-Aligned Serpentine SVG Snake Line Overlay -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 z-10 mx-auto max-w-7xl"
+        >
+          <svg
+            id="snake-svg"
+            class="h-full w-28 sm:w-44"
+            viewBox="0 0 180 3200"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            <!-- Subtle Dashed Guide Path -->
+            <path
+              d="M 46 0
+                 C 46 180, 14 240, 14 460
+                 C 14 680, 136 720, 136 960
+                 C 136 1200, 18 1260, 18 1520
+                 C 18 1780, 134 1840, 134 2100
+                 C 134 2360, 20 2440, 20 2700
+                 C 20 2940, 56 3020, 56 3200"
+              stroke="#E2E0D8"
+              stroke-width="3"
+              stroke-dasharray="8 8"
+            />
+
+            <!-- Active Self-Drawing Serpentine Snake Path -->
+            <path
+              id="snake-path"
+              d="M 46 0
+                 C 46 180, 14 240, 14 460
+                 C 14 680, 136 720, 136 960
+                 C 136 1200, 18 1260, 18 1520
+                 C 18 1780, 134 1840, 134 2100
+                 C 134 2360, 20 2440, 20 2700
+                 C 20 2940, 56 3020, 56 3200"
+              stroke="#FF4D24"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+
+            <!-- Glowing Snake Head Dot -->
+            <g id="snake-head" transform="translate(46, 0)">
+              <circle r="15" fill="#FF4D24" fill-opacity="0.24" />
+              <circle r="6.5" fill="#FF4D24" stroke="#111111" stroke-width="2" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- SECTION 02: CAPABILITIES -->
+        <section id="capabilities" class="relative z-20 border-b border-hairline py-20 sm:py-28">
+          <div class="mx-auto max-w-7xl px-4 sm:px-8">
+            <div class="flex flex-col justify-between gap-6 border-b border-hairline pb-10 md:flex-row md:items-end">
+              <div>
+                <span class="font-mono text-xs font-semibold uppercase tracking-widest text-accentOrange">
+                  02 / CAPABILITIES
+                </span>
+                <h2
+                  data-self-write
+                  class="mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight text-obsidian sm:text-5xl"
+                >
+                  I help teams &amp; companies succeed on projects like:
+                </h2>
+              </div>
+              <p
+                data-self-write
+                class="max-w-sm rounded-2xl bg-alabaster/95 p-3 text-sm leading-relaxed text-inkMuted"
+              >
+                Bridging software engineering and analytical rigor — turning complex business workflows and raw datasets into fast, observable products.
+              </p>
+            </div>
+
+            <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+              <!-- Capability 1 -->
+              <div class="group relative flex flex-col justify-between rounded-3xl border border-hairline bg-white/95 p-7 transition-all duration-300 hover:border-obsidian sm:p-9">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full bg-surface px-3 py-1 font-mono text-xs font-semibold text-obsidian">
+                      01 / FULL-STACK
+                    </span>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-alabaster text-obsidian transition-colors group-hover:bg-obsidian group-hover:text-alabaster">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3 data-self-write class="mt-6 font-display text-2xl font-bold text-obsidian">
+                    Full-Stack Web Applications
+                  </h3>
+                  <p data-self-write class="mt-3 text-sm leading-relaxed text-inkMuted sm:text-base">
+                    Architecting responsive, type-safe web platforms with Next.js 16 (App Router), React 19, TypeScript, and Neon PostgreSQL + Drizzle ORM built for real-world scale.
+                  </p>
+                </div>
+                <div class="mt-8 flex flex-wrap gap-2 border-t border-hairline pt-5">
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Next.js 16</span>
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">React 19</span>
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">TypeScript</span>
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">PostgreSQL</span>
+                </div>
+              </div>
+
+              <!-- Capability 2 -->
+              <div class="group relative flex flex-col justify-between rounded-3xl border border-hairline bg-white/95 p-7 transition-all duration-300 hover:border-obsidian sm:p-9">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full bg-surface px-3 py-1 font-mono text-xs font-semibold text-obsidian">
+                      02 / BACKEND &amp; SECURITY
+                    </span>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-alabaster text-obsidian transition-colors group-hover:bg-obsidian group-hover:text-alabaster">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3 data-self-write class="mt-6 font-display text-2xl font-bold text-obsidian">
+                    Backend APIs &amp; Auth Security
+                  </h3>
+                  <p data-self-write class="mt-3 text-sm leading-relaxed text-inkMuted sm:text-base">
+                    Designing resilient REST APIs, signed webhooks, Google OAuth 2.0 flows, and DPDP Act 2023 compliant Zero-PII architectures using SHA-256 hashing and Node Crypto.
+                  </p>
+                </div>
+                <div class="mt-8 flex flex-wrap gap-2 border-t border-hairline pt-5">
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Node.js &amp; Express</span>
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">FastAPI</span>
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Google OAuth 2.0</span>
+                  <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">DPDP Zero-PII</span>
+                </div>
+              </div>
+
+              <!-- Capability 3 -->
+              <div class="group relative flex flex-col justify-between rounded-3xl border border-hairline bg-white/95 p-7 transition-all duration-300 hover:border-obsidian sm:p-9">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs font-semibold text-accentCobalt">
+                      03 / DATA ANALYTICS
+                    </span>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-alabaster text-obsidian transition-colors group-hover:bg-accentCobalt group-hover:text-white">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3 data-self-write class="mt-6 font-display text-2xl font-bold text-obsidian">
+                    Data Analytics &amp; BI Dashboards
+                  </h3>
+                  <p data-self-write class="mt-3 text-sm leading-relaxed text-inkMuted sm:text-base">
+                    Transforming raw operational datasets into executive Power BI KPI dashboards, SQL funnel audits, and reproducible Python &amp; Pandas ETL pipelines.
+                  </p>
+                </div>
+                <div class="mt-8 flex flex-wrap gap-2 border-t border-hairline pt-5">
+                  <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">SQL Analytics</span>
+                  <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">Python &amp; Pandas</span>
+                  <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">Power BI</span>
+                  <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">Funnel Audits</span>
+                </div>
+              </div>
+
+              <!-- Capability 4 -->
+              <div class="group relative flex flex-col justify-between rounded-3xl border border-hairline bg-white/95 p-7 transition-all duration-300 hover:border-obsidian sm:p-9">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs font-semibold text-accentOrange">
+                      04 / AI &amp; AUTOMATION
+                    </span>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-alabaster text-obsidian transition-colors group-hover:bg-accentOrange group-hover:text-white">
+                      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3 data-self-write class="mt-6 font-display text-2xl font-bold text-obsidian">
+                    Multi-Agent AI &amp; Automation
+                  </h3>
+                  <p data-self-write class="mt-3 text-sm leading-relaxed text-inkMuted sm:text-base">
+                    Orchestrating multi-provider LLM routing with automatic fallback (Groq, OpenRouter, Gemini), Whisper STT, PII scrubbers, and scheduled GitHub Actions cron workflows.
+                  </p>
+                </div>
+                <div class="mt-8 flex flex-wrap gap-2 border-t border-hairline pt-5">
+                  <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Multi-Agent DAG</span>
+                  <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Groq / Gemini</span>
+                  <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Whisper STT</span>
+                  <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Apps Script</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 04: ENGINEERING PHILOSOPHY -->
+        <section class="relative z-20 border-b border-hairline py-20 sm:py-28">
+          <div class="mx-auto max-w-7xl px-4 sm:px-8">
+            <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+              <div class="lg:col-span-5">
+                <span class="font-mono text-xs font-semibold uppercase tracking-widest text-accentOrange">
+                  04 / ENGINEERING PHILOSOPHY
+                </span>
+                <h2
+                  data-self-write
+                  class="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-obsidian sm:text-5xl"
+                >
+                  Good systems take time — working with me saves it.
+                </h2>
+                <p
+                  data-self-write
+                  class="mt-5 rounded-2xl bg-alabaster/95 p-3 text-base leading-relaxed text-inkMuted"
+                >
+                  Most teams split web engineering and data analytics into separate silos. I build the application, instrument the SQL telemetry, and automate the intelligence layer as one cohesive system.
+                </p>
+                <div class="mt-8">
+                  <div class="btn-3d-stage">
+                    <button
+                      type="button"
+                      onclick="openAboutDrawer()"
+                      class="btn-3d rounded-full border border-obsidian bg-white px-6 py-3.5 text-sm font-semibold text-obsidian hover:bg-obsidian hover:text-alabaster"
+                    >
+                      <span class="btn-3d-inner">
+                        <span>Learn more about me</span>
+                        <span>→</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
+                <div class="rounded-3xl border border-hairline bg-white/95 p-7">
+                  <span class="font-mono text-xs font-bold text-accentCobalt">01 // SYNERGY</span>
+                  <h3 data-self-write class="mt-3 font-display text-xl font-bold text-obsidian">
+                    Full-Stack + Data Synergy
+                  </h3>
+                  <p data-self-write class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                    From normalized PostgreSQL schemas to SQL funnel analysis and Power BI dashboards, every feature is measurable from day one.
+                  </p>
+                </div>
+
+                <div class="rounded-3xl border border-hairline bg-white/95 p-7">
+                  <span class="font-mono text-xs font-bold text-accentOrange">02 // COMPLIANCE</span>
+                  <h3 data-self-write class="mt-3 font-display text-xl font-bold text-obsidian">
+                    Privacy-First Architecture
+                  </h3>
+                  <p data-self-write class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                    Experienced building DPDP Act 2023 compliant systems with SHA-256 hashing, pre-inference PII scrubbers, and signed webhooks.
+                  </p>
+                </div>
+
+                <div class="rounded-3xl border border-hairline bg-white/95 p-7">
+                  <span class="font-mono text-xs font-bold text-obsidian">03 // RELIABILITY</span>
+                  <h3 data-self-write class="mt-3 font-display text-xl font-bold text-obsidian">
+                    Production-Ready Craft
+                  </h3>
+                  <p data-self-write class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                    Clean TypeScript &amp; Python codebases, automated verification tests, scheduled cron workflows, and zero-downtime Vercel deployments.
+                  </p>
+                </div>
+
+                <div class="rounded-3xl border border-hairline bg-white/95 p-7">
+                  <span class="font-mono text-xs font-bold text-emerald-700">04 // VELOCITY</span>
+                  <h3 data-self-write class="mt-3 font-display text-xl font-bold text-obsidian">
+                    AI-Native Automation
+                  </h3>
+                  <p data-self-write class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                    Multi-provider LLM routing with automatic fallbacks (Groq, OpenRouter, Gemini) so intelligent workflows never stall in production.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Page Banner -> Page 02 Projects -->
+            <div class="mt-16 flex flex-col items-center justify-between gap-6 rounded-3xl border border-obsidian bg-white p-7 sm:flex-row sm:p-9">
+              <div>
+                <span class="font-mono text-xs font-semibold uppercase tracking-widest text-accentOrange">
+                  CONTINUE TO PAGE 02
+                </span>
+                <h3 class="mt-1 font-display text-2xl font-extrabold text-obsidian sm:text-3xl">
+                  Explore Live Project Previews &amp; Circular GitHub Orbit
+                </h3>
+              </div>
+              <div class="btn-3d-stage shrink-0">
+                <button
+                  type="button"
+                  onclick="switchPortfolioPage(2)"
+                  class="btn-3d rounded-full border border-obsidian bg-obsidian px-7 py-4 text-sm font-bold text-alabaster hover:bg-accentOrange hover:border-accentOrange"
+                >
+                  <span class="btn-3d-inner">
+                    <span>Open Page 02 • Projects</span>
+                    <span>→</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 02: SELECTED WORK, CIRCULAR ORBITAL SHOWCASE & ARCHITECTURES
+         ===================================================================== -->
+    <div id="portfolio-page-2" class="hidden">
+      <section id="work" class="relative z-20 overflow-hidden border-b border-hairline bg-surface/40 py-14 sm:py-20">
+        <!-- Left-Aligned Serpentine SVG Snake Line Overlay for Page 02 -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 z-10 mx-auto max-w-7xl"
+        >
+          <svg
+            id="snake-svg-page-2"
+            class="h-full w-28 sm:w-44"
+            viewBox="0 0 180 2600"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            <!-- Subtle Dashed Guide Path -->
+            <path
+              d="M 46 0
+                 C 46 160, 14 220, 14 420
+                 C 14 620, 136 680, 136 900
+                 C 136 1120, 18 1180, 18 1420
+                 C 18 1660, 134 1720, 134 1960
+                 C 134 2200, 24 2280, 24 2600"
+              stroke="#E2E0D8"
+              stroke-width="3"
+              stroke-dasharray="8 8"
+            />
+
+            <!-- Active Self-Drawing Serpentine Snake Path -->
+            <path
+              id="snake-path-page-2"
+              d="M 46 0
+                 C 46 160, 14 220, 14 420
+                 C 14 620, 136 680, 136 900
+                 C 136 1120, 18 1180, 18 1420
+                 C 18 1660, 134 1720, 134 1960
+                 C 134 2200, 24 2280, 24 2600"
+              stroke="#FF4D24"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+
+            <!-- Glowing Snake Head Dot -->
+            <g id="snake-head-page-2" transform="translate(46, 0)">
+              <circle r="15" fill="#FF4D24" fill-opacity="0.24" />
+              <circle r="6.5" fill="#FF4D24" stroke="#111111" stroke-width="2" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="relative z-20 mx-auto max-w-7xl px-4 sm:px-8">
+          <!-- Page 02 Top Breadcrumb & Back to Page 01 Button -->
+          <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+            <div class="btn-3d-stage">
+              <button
+                type="button"
+                onclick="switchPortfolioPage(1)"
+                class="btn-3d rounded-full border border-obsidian bg-white px-4 py-2 font-mono text-xs font-semibold text-obsidian hover:bg-obsidian hover:text-alabaster"
+              >
+                <span class="btn-3d-inner">← Back to Page 01 • Overview</span>
+              </button>
+            </div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-inkMuted">
+              PAGE 02 OF 02 // WORK &amp; GITHUB SHOWCASE
+            </span>
+          </div>
+
+          <div class="flex flex-col justify-between gap-6 border-b border-hairline pb-10 lg:flex-row lg:items-end">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase tracking-widest text-accentOrange">
+                PAGE 02 / SELECTED WORK
+              </span>
+              <h1 data-self-write class="mt-3 font-display text-3xl font-extrabold tracking-tight text-obsidian sm:text-5xl">
+                Production Systems &amp; Live Previews
+              </h1>
+            </div>
+
+            <!-- 3D Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Filter projects by category">
+              <div class="btn-3d-stage">
+                <button
+                  type="button"
+                  data-filter="All"
+                  onclick="filterProjects('All')"
+                  class="filter-pill btn-3d rounded-full border border-obsidian bg-obsidian px-4 py-2 font-mono text-xs font-semibold text-alabaster"
+                >
+                  <span class="btn-3d-inner">All (4)</span>
+                </button>
+              </div>
+              <div class="btn-3d-stage">
+                <button
+                  type="button"
+                  data-filter="Full-Stack"
+                  onclick="filterProjects('Full-Stack')"
+                  class="filter-pill btn-3d rounded-full border border-hairline bg-white px-4 py-2 font-mono text-xs font-semibold text-obsidian hover:border-obsidian"
+                >
+                  <span class="btn-3d-inner">Full-Stack</span>
+                </button>
+              </div>
+              <div class="btn-3d-stage">
+                <button
+                  type="button"
+                  data-filter="AI Systems"
+                  onclick="filterProjects('AI Systems')"
+                  class="filter-pill btn-3d rounded-full border border-hairline bg-white px-4 py-2 font-mono text-xs font-semibold text-obsidian hover:border-obsidian"
+                >
+                  <span class="btn-3d-inner">AI Systems</span>
+                </button>
+              </div>
+              <div class="btn-3d-stage">
+                <button
+                  type="button"
+                  data-filter="Data Analytics"
+                  onclick="filterProjects('Data Analytics')"
+                  class="filter-pill btn-3d rounded-full border border-hairline bg-white px-4 py-2 font-mono text-xs font-semibold text-obsidian hover:border-obsidian"
+                >
+                  <span class="btn-3d-inner">Data Analytics</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Curved 3D Cylindrical Project Carousel -->
+          <div class="mt-10 rounded-3xl border border-hairline bg-alabaster p-5 shadow-sm sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-accentOrange"></span>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-obsidian">
+                  3D CYLINDRICAL PROJECT STAGE // CLICK ANY PREVIEW TO OPEN GITHUB
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="nudgeOrbit(-1)"
+                  aria-label="Rotate Previous"
+                  class="rounded-full border border-hairline bg-white px-3.5 py-1.5 font-mono text-xs font-semibold text-obsidian transition-colors hover:border-obsidian hover:bg-obsidian hover:text-alabaster"
+                >
+                  ← Prev
+                </button>
+                <button
+                  type="button"
+                  id="orbit-toggle-btn"
+                  onclick="toggleOrbitPause()"
+                  class="rounded-full border border-hairline bg-white px-3.5 py-1.5 font-mono text-xs font-semibold text-obsidian transition-colors hover:border-obsidian"
+                >
+                  Pause Orbit
+                </button>
+                <button
+                  type="button"
+                  onclick="nudgeOrbit(1)"
+                  aria-label="Rotate Next"
+                  class="rounded-full border border-hairline bg-white px-3.5 py-1.5 font-mono text-xs font-semibold text-obsidian transition-colors hover:border-obsidian hover:bg-obsidian hover:text-alabaster"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
+
+            <div id="orbital-stage" class="orbital-stage mt-4">
+              <div id="orbital-track" class="cylinder-wheel"></div>
+
+              <!-- Bottom Curved Arc & Active Project Name Indicator -->
+              <div class="pointer-events-none absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center">
+                <svg class="h-5 w-36 text-obsidian/35" viewBox="0 0 160 24" fill="none">
+                  <path d="M 10 20 Q 80 2 150 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <div class="mt-1 rounded-xl border border-hairline bg-white/95 px-6 py-2 text-center shadow-md backdrop-blur-md">
+                  <span id="orbit-active-tag" class="block font-mono text-[10px] font-semibold uppercase tracking-wider text-inkMuted">
+                    PROJECT 01 / 07
+                  </span>
+                  <span id="orbit-active-title" class="block font-display text-sm font-extrabold text-obsidian sm:text-base">
+                    S. Feeds
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Projects Grid -->
+          <div id="projects-grid" class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+4. CLOSING 'LET'S TALK' CTA & FOOTER
+         ===================================================================== -->
+    <section class="relative z-20 overflow-hidden bg-obsidian py-20 text-alabaster sm:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-8">
+        <div class="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 font-mono text-xs text-accentOrange">
+              <span class="h-2 w-2 rounded-full bg-accentOrange"></span>
+              OPEN TO INTERNSHIPS, FULL-TIME &amp; FREELANCE
+            </span>
+            <h2
+              data-self-write
+              class="mt-6 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl"
+            >
+              Let’s build something people remember — from high-growth startups to data-driven enterprises.
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="btn-3d-stage">
+              <button
+                type="button"
+                onclick="openContactModal()"
+                class="btn-3d rounded-full border border-accentOrange bg-accentOrange px-8 py-4 text-base font-bold text-white"
+              >
+                <span class="btn-3d-inner">
+                  <span>Let’s Talk</span>
+                  <span>→</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="btn-3d-stage">
+              <button
+                type="button"
+                onclick="copyEmailAddress()"
+                class="btn-3d rounded-full border border-white/30 bg-white/10 px-6 py-4 text-sm font-semibold text-alabaster hover:bg-white hover:text-obsidian"
+              >
+                <span class="btn-3d-inner">yogendrachoudhary942@gmail.com</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="mt-20 flex flex-col justify-between gap-6 border-t border-white/15 pt-8 text-xs text-neutral-400 sm:flex-row sm:items-center">
+          <div class="flex flex-col gap-1">
+            <p class="font-display text-sm font-semibold text-alabaster">
+              Yogendra Choudhary — Full Stack Developer &amp; Data Analyst 2026
+            </p>
+            <p class="font-mono text-[11px] text-neutral-400">
+              Built with Next.js 16, GSAP, Tailwind CSS &amp; Neon PostgreSQL
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-5 font-mono">
+            <a
+              href="https://github.com/yogendrachoudhary942-ship-it"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-white"
+            >
+              GitHub ↗
+            </a>
+            <a
+              href="https://linkedin.com/in/yogendra-singh-44261633b"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-white"
+            >
+              LinkedIn ↗
+            </a>
+            <a
+              href="https://framer.com/projects/Appreciated-Walkthroughs--otcAwGeb4R8q7pUzlQRP"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-white"
+            >
+              Framer ↗
+            </a>
+            <button type="button" onclick="openAboutDrawer()" class="transition-colors hover:text-white">
+              About &amp; CV
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       SLIDE-OVER CASE STUDY DRAWER
+       ===================================================================== -->
+  <div
+    id="case-study-backdrop"
+    onclick="closeCaseStudyDrawer()"
+    class="overlay-backdrop fixed inset-0 z-50 flex justify-end bg-obsidian/60 backdrop-blur-sm"
+    aria-hidden="true"
+  >
+    <aside
+      onclick="event.stopPropagation()"
+      class="drawer-sheet relative h-full w-full max-w-2xl overflow-y-auto border-l border-hairline bg-alabaster p-6 shadow-2xl sm:p-10"
+      aria-label="Project Case Study"
+    >
+      <div class="flex items-center justify-between border-b border-hairline pb-5">
+        <span id="drawer-category" class="rounded-full bg-obsidian px-3.5 py-1 font-mono text-xs font-semibold text-alabaster">
+          FULL-STACK ARCHITECTURE
+        </span>
+        <button
+          type="button"
+          onclick="closeCaseStudyDrawer()"
+          aria-label="Close Case Study"
+          class="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-white text-obsidian transition-colors hover:bg-obsidian hover:text-alabaster"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="case-study-content" class="mt-8"></div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       SLIDE-OVER ABOUT & CV DRAWER
+       ===================================================================== -->
+  <div
+    id="about-drawer-backdrop"
+    onclick="closeAboutDrawer()"
+    class="overlay-backdrop fixed inset-0 z-50 flex justify-end bg-obsidian/60 backdrop-blur-sm"
+    aria-hidden="true"
+  >
+    <aside
+      onclick="event.stopPropagation()"
+      class="drawer-sheet relative h-full w-full max-w-2xl overflow-y-auto border-l border-hairline bg-alabaster p-6 shadow-2xl sm:p-10"
+      aria-label="About Yogendra Choudhary"
+    >
+      <div class="flex items-center justify-between border-b border-hairline pb-5">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-accentOrange"></span>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-obsidian">
+            ABOUT &amp; CURRICULUM VITAE
+          </span>
+        </div>
+        <button
+          type="button"
+          onclick="closeAboutDrawer()"
+          aria-label="Close About Drawer"
+          class="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-white text-obsidian transition-colors hover:bg-obsidian hover:text-alabaster"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-8">
+        <p class="font-mono text-xs font-semibold text-accentOrange">DEHRADUN, UTTARAKHAND, INDIA • +91 9079915993</p>
+        <h2 class="mt-2 font-display text-3xl font-extrabold text-obsidian sm:text-4xl">
+          Yogendra Choudhary
+        </h2>
+        <p class="mt-1 font-mono text-sm font-medium text-accentCobalt">
+          Full Stack Developer &amp; Data Analyst
+        </p>
+        <p class="mt-4 text-sm leading-relaxed text-inkMuted sm:text-base">
+          Full-Stack Developer and BCA undergraduate (2027) building production web applications, backend APIs, data workflows, and privacy-first AI systems using Next.js, React, TypeScript, Node.js, FastAPI, PostgreSQL, and MongoDB. Experienced in end-to-end system architecture, SQL analytics, OAuth security, and multi-provider LLM orchestration.
+        </p>
+
+        <div class="mt-5 flex flex-wrap gap-2.5">
+          <div class="btn-3d-stage">
+            <button
+              type="button"
+              onclick="copyEmailAddress()"
+              class="btn-3d rounded-full border border-obsidian bg-obsidian px-4 py-2 font-mono text-xs font-semibold text-alabaster hover:bg-accentOrange hover:border-accentOrange"
+            >
+              <span class="btn-3d-inner">Copy Email ↗</span>
+            </button>
+          </div>
+          <a
+            href="https://github.com/yogendrachoudhary942-ship-it"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-hairline bg-white px-4 py-2 font-mono text-xs font-semibold text-obsidian hover:border-obsidian"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://linkedin.com/in/yogendra-singh-44261633b"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-hairline bg-white px-4 py-2 font-mono text-xs font-semibold text-obsidian hover:border-obsidian"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://framer.com/projects/Appreciated-Walkthroughs--otcAwGeb4R8q7pUzlQRP"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-hairline bg-white px-4 py-2 font-mono text-xs font-semibold text-obsidian hover:border-obsidian"
+          >
+            Framer Walkthroughs
+          </a>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="mt-10 border-t border-hairline pt-8">
+        <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-obsidian">
+          EXPERIENCE
+        </h3>
+        <div id="about-experience-list" class="mt-5 space-y-5"></div>
+      </div>
+
+      <!-- Education -->
+      <div class="mt-10 border-t border-hairline pt-8">
+        <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-obsidian">
+          EDUCATION
+        </h3>
+        <div class="mt-4 rounded-2xl border border-hairline bg-white p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-display text-base font-bold text-obsidian">
+              Bachelor of Computer Applications (BCA)
+            </h4>
+            <span class="rounded-full bg-surface px-3 py-1 font-mono text-xs font-semibold text-obsidian">
+              Expected 2027
+            </span>
+          </div>
+          <p class="mt-1 text-sm text-inkMuted">DBS Global University, Dehradun</p>
+        </div>
+      </div>
+
+      <!-- Skills Matrix -->
+      <div class="mt-10 border-t border-hairline pt-8">
+        <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-obsidian">
+          TECHNICAL SKILLS MATRIX
+        </h3>
+        <div class="mt-4 space-y-4">
+          <div class="rounded-2xl border border-hairline bg-white p-4">
+            <p class="font-mono text-[11px] font-semibold uppercase text-inkMuted">Languages</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">TypeScript</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">JavaScript (ES6+)</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Python</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Java</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">SQL</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-hairline bg-white p-4">
+            <p class="font-mono text-[11px] font-semibold uppercase text-inkMuted">Frontend &amp; Motion</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Next.js 16 (App Router)</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">React 19</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Angular</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Tailwind CSS</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">GSAP</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">HTML5 / CSS3</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-hairline bg-white p-4">
+            <p class="font-mono text-[11px] font-semibold uppercase text-inkMuted">Backend &amp; Security</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Node.js</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Express.js</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">FastAPI</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">REST APIs &amp; Webhooks</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Google OAuth 2.0</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">NextAuth</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Node Crypto (scrypt, SHA-256)</span>
+              <span class="rounded-full bg-alabaster px-3 py-1 font-mono text-xs text-obsidian">Firebase</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-hairline bg-white p-4">
+            <p class="font-mono text-[11px] font-semibold uppercase text-accentCobalt">Databases &amp; Data Analytics</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">PostgreSQL (Neon)</span>
+              <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">Drizzle ORM</span>
+              <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">MongoDB</span>
+              <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">MySQL &amp; SQLite</span>
+              <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">Pandas</span>
+              <span class="rounded-full bg-blue-50 px-3 py-1 font-mono text-xs text-accentCobalt">Power BI</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-hairline bg-white p-4">
+            <p class="font-mono text-[11px] font-semibold uppercase text-accentOrange">AI &amp; Automation</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Multi-Agent Orchestration</span>
+              <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">LLM Routing (Groq, OpenRouter, Gemini)</span>
+              <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Whisper STT &amp; ElevenLabs</span>
+              <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Google Apps Script</span>
+              <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">GitHub Actions Cron</span>
+              <span class="rounded-full bg-orange-50 px-3 py-1 font-mono text-xs text-accentOrange">Resend &amp; Vercel</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certifications & Leadership -->
+      <div class="mt-10 border-t border-hairline pt-8 pb-6">
+        <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-obsidian">
+          CERTIFICATIONS &amp; LEADERSHIP
+        </h3>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl border border-hairline bg-white p-4">
+            <p class="font-mono text-[11px] font-semibold uppercase text-inkMuted">Certifications</p>
+            <ul class="mt-2.5 space-y-1.5 text-xs text-obsidian">
+              <li>• Power BI (Simplilearn)</li>
+              <li>• AI for Data Analyst (Free Academy.ai)</li>
+              <li>• Design Thinking (HCL)</li>
+              <li>• Data Structures &amp; Algorithms Track (Free Academy)</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-hairline bg-white p-4">
+            <p class="font-mono text-[11px] font-semibold uppercase text-inkMuted">Leadership &amp; Athletics</p>
+            <ul class="mt-2.5 space-y-1.5 text-xs text-obsidian">
+              <li>• College Basketball Team Player (DBS Global University)</li>
+              <li>• Represented BCA Cohort at Brand Aid College Fest</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       CONTACT MODAL ('LET'S TALK')
+       ===================================================================== -->
+  <div
+    id="contact-modal-backdrop"
+    onclick="closeContactModal()"
+    class="overlay-backdrop fixed inset-0 z-50 flex items-center justify-center bg-obsidian/70 p-4 backdrop-blur-sm"
+    aria-hidden="true"
+  >
+    <div
+      onclick="event.stopPropagation()"
+      class="modal-sheet relative w-full max-w-lg rounded-3xl border border-hairline bg-alabaster p-6 shadow-2xl sm:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-modal-title"
+    >
+      <div class="flex items-start justify-between gap-4 border-b border-hairline pb-4">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-accentOrange">
+            DIRECT CONTACT // EMAIL &amp; GITHUB
+          </span>
+          <h3 id="contact-modal-title" class="mt-1 font-display text-2xl font-extrabold text-obsidian">
+            Let’s Talk
+          </h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeContactModal()"
+          aria-label="Close Contact Modal"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white text-obsidian transition-colors hover:bg-obsidian hover:text-alabaster"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="contact-form" onsubmit="submitContactForm(event)" class="mt-6 space-y-4">
+        <div>
+          <label for="contact-name" class="block font-mono text-xs font-semibold uppercase text-obsidian">
+            Your Name
+          </label>
+          <input
+            id="contact-name"
+            name="name"
+            type="text"
+            required
+            placeholder="Alex Rivera"
+            class="mt-1.5 w-full rounded-2xl border border-hairline bg-white px-4 py-3 text-sm text-obsidian outline-none transition-colors focus:border-obsidian"
+          />
+        </div>
+
+        <div>
+          <label for="contact-email" class="block font-mono text-xs font-semibold uppercase text-obsidian">
+            Email Address
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            required
+            placeholder="alex@company.com"
+            class="mt-1.5 w-full rounded-2xl border border-hairline bg-white px-4 py-3 text-sm text-obsidian outline-none transition-colors focus:border-obsidian"
+          />
+        </div>
+
+        <div>
+          <label for="contact-type" class="block font-mono text-xs font-semibold uppercase text-obsidian">
+            Inquiry Type
+          </label>
+          <select
+            id="contact-type"
+            name="inquiryType"
+            class="mt-1.5 w-full rounded-2xl border border-hairline bg-white px-4 py-3 text-sm text-obsidian outline-none transition-colors focus:border-obsidian"
+          >
+            <option value="Hiring">Hiring / Full-Time or Internship Role</option>
+            <option value="Full-Stack Project">Full-Stack Web / AI System Project</option>
+            <option value="Data Analytics">Data Analytics / SQL &amp; Power BI Engagement</option>
+            <option value="Collaboration">Technical Collaboration</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="contact-message" class="block font-mono text-xs font-semibold uppercase text-obsidian">
+            Project or Role Details
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="4"
+            required
+            placeholder="Tell me about your team, timeline, or system goals..."
+            class="mt-1.5 w-full rounded-2xl border border-hairline bg-white px-4 py-3 text-sm text-obsidian outline-none transition-colors focus:border-obsidian"
+          ></textarea>
+        </div>
+
+        <div id="contact-feedback" class="hidden rounded-2xl px-4 py-3 text-xs font-medium"></div>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <span class="font-mono text-[11px] text-inkMuted">
+            Or email: yogendrachoudhary942@gmail.com
+          </span>
+          <div class="btn-3d-stage">
+            <button
+              id="contact-submit-btn"
+              type="submit"
+              class="btn-3d rounded-full border border-obsidian bg-obsidian px-6 py-3 text-sm font-semibold text-alabaster hover:bg-accentOrange hover:border-accentOrange"
+            >
+              <span class="btn-3d-inner">
+                <span>Open Mail App</span>
+                <span>→</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CLEAN, ZERO-DUPLICATION APPLICATION LOGIC
+       ===================================================================== -->
+  <script>
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const PORTFOLIO_DATA = {
+      profile: {
+        name: "Yogendra Choudhary",
+        title: "Full Stack Developer & Data Analyst",
+        email: "yogendrachoudhary942@gmail.com",
+      },
+      projects: [
+        {
+          slug: "clarus-lead-portal",
+          title: "Clarus — Zero-PII Lead Accountability & ROI Portal",
+          tagline: "DPDP Act 2023 compliant lead-audit SaaS for performance marketing agencies",
+          category: "Full-Stack",
+          description:
+            "Engineered a DPDP Act 2023 compliant lead-audit SaaS for performance marketing agencies using Google Sheets, syncing only SHA-256 hashed Lead_IDs, timestamps, statuses, and rep initials while keeping customer PII inside client Google Drives.",
+          highlights: [
+            "Built a 5-tier Speed-to-Lead tracker (<15m to >24h with business-hours and weekend rules) and a 3-attempt/2-day Junk audit rule.",
+            "Engineered a Google Apps Script connector with Exotel CSV matching, duplicate phone checks, and automated tamper alerts.",
+            "Implemented agency dashboards, white-label Magic Links (/r/[token]), employee scorecards (/dashboard/reps), signed webhooks, Google OAuth 2.0, automated Sunday 7:00 PM IST digest emails (Resend + GitHub Actions), and a /hq voice HUD with 3-way AI fallback (Groq, OpenRouter, Gemini) and Hinglish STT.",
+          ],
+          techStack: [
+            "Next.js 16",
+            "React 19",
+            "TypeScript",
+            "Neon PostgreSQL",
+            "Drizzle ORM",
+            "Google Apps Script",
+            "Google OAuth 2.0",
+            "Resend",
+          ],
+          metrics: [
+            { label: "Privacy Model", value: "Zero-PII (SHA-256)" },
+            { label: "SLA Engine", value: "5-Tier Speed-to-Lead" },
+            { label: "Voice HUD AI", value: "3-Way LLM Fallback" },
+          ],
+          architectureDiagram: `
+            <div class="rounded-2xl border border-hairline bg-obsidian p-4 font-mono text-[11px] text-alabaster">
+              <div class="flex items-center justify-between text-neutral-400 pb-2 border-b border-white/10">
+                <span>SYSTEM TOPOLOGY // DPDP ZERO-PII</span>
+                <span class="text-emerald-400">● LIVE ARCHITECTURE</span>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="text-accentOrange font-bold">Client Drive</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">PII Stays Local + Exotel CSV</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="text-blue-300 font-bold">Apps Script</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">SHA-256 Hash + Signed Webhook</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="text-emerald-300 font-bold">Next.js + Neon</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">5-Tier SLA &amp; /hq Voice HUD</div>
+                </div>
+              </div>
+            </div>
+          `,
+          githubUrl: "https://github.com/yogendrachoudhary942-ship-it",
+        },
+        {
+          slug: "s-feeds-orchestration-os",
+          title: "S. Feeds — Multi-Agent AI Orchestration OS",
+          tagline: "Multi-agent workflow platform with PII scrubbing & fallback LLM routing",
+          category: "AI Systems",
+          description:
+            "Built a multi-agent AI orchestration platform with a FastAPI backend, SQLite state/log persistence, and an interactive web dashboard coordinating specialized agents across research, drafting, analysis, and execution workflows.",
+          highlights: [
+            "Developed configurable multi-provider LLM routing with automatic fallback handling across inference providers.",
+            "Integrated a real-time PII scrubber to sanitize sensitive identifiers before logging or external model inference.",
+            "Backed by SQLite execution logs and automated verification test suites.",
+          ],
+          techStack: ["Python", "FastAPI", "SQLite", "HTML/CSS/JS", "LLM Routing", "PII Scrubber"],
+          metrics: [
+            { label: "Orchestration", value: "Multi-Agent Pipeline" },
+            { label: "Guardrail", value: "Pre-Inference PII Scrub" },
+            { label: "Reliability", value: "Auto Fallback + Tests" },
+          ],
+          architectureDiagram: `
+            <div class="rounded-2xl border border-hairline bg-obsidian p-4 font-mono text-[11px] text-alabaster">
+              <div class="flex items-center justify-between text-neutral-400 pb-2 border-b border-white/10">
+                <span>AGENT DAG // FASTAPI + SQLITE</span>
+                <span class="text-accentOrange">● OPEN SOURCE</span>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="text-amber-300 font-bold">PII Scrubber</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">Sanitizes Identifiers</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="text-accentOrange font-bold">Agent Router</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">Research / Draft / Audit</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="text-emerald-300 font-bold">SQLite Store</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">State &amp; Execution Logs</div>
+                </div>
+              </div>
+            </div>
+          `,
+          githubUrl: "https://github.com/yogendrachoudhary942-ship-it/jaat-specter-os",
+        },
+        {
+          slug: "utility-weather-analytics",
+          title: "Utility Consumption vs. Weather Analysis",
+          tagline: "End-to-end SQL, Python & Power BI correlation and demand dashboard",
+          category: "Data Analytics",
+          description:
+            "Cleaned and joined multi-source utility consumption and meteorological datasets using Python, Pandas, and SQL, running statistical correlation analysis and building an interactive Power BI dashboard.",
+          highlights: [
+            "Engineered a reproducible Python & Pandas ETL workflow to normalize timestamps, handle missing readings, and merge weather telemetry.",
+            "Executed SQL aggregations and correlation analysis to quantify temperature and seasonal demand elasticity.",
+            "Designed an interactive Power BI executive dashboard with drill-down KPIs for peak load forecasting.",
+          ],
+          techStack: ["Python", "Pandas", "SQL", "Power BI", "Correlation Analysis"],
+          metrics: [
+            { label: "ETL Stack", value: "Python + Pandas + SQL" },
+            { label: "BI Layer", value: "Interactive Power BI" },
+            { label: "Focus", value: "Demand Correlation" },
+          ],
+          architectureDiagram: `
+            <div class="rounded-2xl border border-hairline bg-accentCobalt p-4 font-mono text-[11px] text-white">
+              <div class="flex items-center justify-between text-blue-200 pb-2 border-b border-white/15">
+                <span>DATA PIPELINE // ETL TO BI</span>
+                <span>● ANALYTICS</span>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl border border-white/15 bg-white/10 p-2.5">
+                  <div class="font-bold">Raw Datasets</div>
+                  <div class="text-[10px] text-blue-100 mt-1">Utility + Weather Logs</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/10 p-2.5">
+                  <div class="font-bold">Pandas + SQL</div>
+                  <div class="text-[10px] text-blue-100 mt-1">Joins &amp; Correlation</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/10 p-2.5">
+                  <div class="font-bold">Power BI</div>
+                  <div class="text-[10px] text-blue-100 mt-1">Interactive KPI Views</div>
+                </div>
+              </div>
+            </div>
+          `,
+          githubUrl: "https://github.com/yogendrachoudhary942-ship-it",
+        },
+        {
+          slug: "publishing-and-media-platforms",
+          title: "Pinterest Clone & Blog/News Publishing Platform",
+          tagline: "Responsive masonry discovery & full-stack editorial publishing suite",
+          category: "Full-Stack",
+          description:
+            "Built two full-stack web applications: a responsive masonry image-sharing platform backed by MongoDB and a full-stack article publishing/reading platform pairing a Next.js frontend with Node.js and Express.js REST APIs.",
+          highlights: [
+            "Engineered responsive multi-column masonry layouts for seamless high-density visual discovery across desktop and mobile.",
+            "Built RESTful APIs in Node.js & Express.js with MongoDB document modeling for posts, media boards, and reader feeds.",
+          ],
+          techStack: ["Next.js", "React.js", "Node.js", "Express.js", "MongoDB"],
+          metrics: [
+            { label: "Deliverables", value: "2 Full-Stack Apps" },
+            { label: "Database", value: "MongoDB + REST API" },
+            { label: "UI Pattern", value: "Masonry + Editorial" },
+          ],
+          architectureDiagram: `
+            <div class="rounded-2xl border border-hairline bg-obsidian p-4 font-mono text-[11px] text-alabaster">
+              <div class="flex items-center justify-between text-neutral-400 pb-2 border-b border-white/10">
+                <span>MERN + NEXT.JS STACK</span>
+                <span>● FULL-STACK</span>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="font-bold">Next.js / React</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">Masonry &amp; Reader UI</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="font-bold">Node + Express</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">RESTful CRUD Layer</div>
+                </div>
+                <div class="rounded-xl border border-white/15 bg-white/5 p-2.5">
+                  <div class="font-bold">MongoDB</div>
+                  <div class="text-[10px] text-neutral-300 mt-1">Media &amp; Article Docs</div>
+                </div>
+              </div>
+            </div>
+          `,
+          githubUrl: "https://github.com/yogendrachoudhary942-ship-it",
+        },
+      ],
+      experiences: [
+        {
+          role: "Web Developer & Data Analyst Intern",
+          company: "Namaste Niche",
+          period: "Jun 2026 – Aug 2026",
+          location: "India",
+          bullets: [
+            "Built and shipped responsive web pages in React.js and Next.js, debugging UI and layout issues with Chrome DevTools.",
+            "Created a unified Power BI KPI dashboard backed by SQL queries and Pandas-cleaned datasets, and conducted SQL funnel analysis to pinpoint step-to-step user drop-offs.",
+          ],
+        },
+        {
+          role: "Social Media Marketing Intern",
+          company: "Lyuip Foundation",
+          period: "Jun 2025 – Aug 2025",
+          location: "India",
+          bullets: [
+            "Planned and published content on a structured calendar, tracking weekly reach and engagement metrics to support audience growth.",
+          ],
+        },
+      ],
+    };
+
+    let activeCategory = "All";
+    let toastTimer = null;
+
+    // 7 Project Preview Screenshots for the Circular Orbital Stage -> Redirects to GitHub Repositories
+    const ORBITAL_PROJECT_SCREENSHOTS = [
+      {
+        src: "Screenshot (730).png",
+        title: "S. Feeds — Autonomous Executive OS",
+        tag: "FastAPI + Multi-Agent HUD",
+        githubUrl: "https://github.com/yogendrachoudhary942-ship-it?tab=repositories",
+      },
+      {
+        src: "Screenshot (731).png",
+        title: "S. Feeds — Agent Orchestration Graph",
+        tag: "LLM Routing + PII Scrubber",
+        githubUrl: "https://github.com/yogendrachoudhary942-ship-it?tab=repositories",
+      },
+      {
+        src: "Screenshot (905).png",
+        title: "Clarus — Zero-PII Lead ROI Portal",
+        tag: "Next.js 16 + Neon PostgreSQL",
+        githubUrl: "https://github.com/yogendrachoudhary942-ship-it?tab=repositories",
+      },
+      {
+        src: "Screenshot (906).png",
+        title: "Clarus — 5-Tier Speed-to-Lead Engine",
+        tag: "Apps Script + DPDP Compliance",
+        githubUrl: "https://github.com/yogendrachoudhary942-ship-it?tab=repositories",
+      },
+      {
+        src: "Screenshot (907).png",
+        title: "Clarus — Employee Performance Scorecard",
+        tag: "SQL Funnel & Conversion Analytics",
+        githubUrl: "https://github.com/yogendrachoudhary942-ship-it?tab=repositories",
+      },
+      {
+        src: "Screenshot (908).png",
+        title: "St. Aurelius — Placement Officer Hub",
+        tag: "Campus Drive & ERP Governance",
+        githubUrl: "https://github.com/yogendrachoudhary942-ship-it?tab=repositories",
+      },
+      {
+        src: "Screenshot (909).png",
+        title: "St. Aurelius — Faculty Approval Portal",
+        tag: "Automated Timetable Conflict Audit",
+        githubUrl: "https://github.com/yogendrachoudhary942-ship-it?tab=repositories",
+      },
+    ];
+
+    let orbitAngle = 0;
+    let targetOrbitAngle = 0;
+    let orbitPaused = false;
+    let orbitRafId = null;
+    let isDraggingOrbit = false;
+    let dragStartX = 0;
+    let dragStartAngle = 0;
+    let currentPortfolioPage = 1;
+
+    // =====================================================================
+    // WALKING VIDEO INTRO CONTROLLER (PASTE YOUR VIDEO FILENAME/URL ABOVE)
+    // =====================================================================
+    const INTRO_VIDEO_URL = "intro-walk.mp4";
+
+    function runWalkingAvatarIntro() {
+      const overlay = document.getElementById("avatar-intro-overlay");
+      const video = document.getElementById("intro-walk-video");
+      const canvas = document.getElementById("intro-walk-canvas");
+      const dotsGroup = document.getElementById("intro-dots-group");
+      const hiBubble = document.getElementById("walker-hi-bubble");
+
+      if (!overlay || !video || !canvas || !dotsGroup) return;
+
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      if (INTRO_VIDEO_URL && video.getAttribute("src") !== INTRO_VIDEO_URL) {
+        video.src = INTRO_VIDEO_URL;
+      }
+
+      const TOTAL_DOTS = 34;
+      const SVG_WIDTH = 900;
+      const dotElements = [];
+      dotsGroup.innerHTML = "";
+      for (let i = 0; i < TOTAL_DOTS; i++) {
+        const cx = 30 + (i / (TOTAL_DOTS - 1)) * (SVG_WIDTH - 60);
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", cx.toFixed(1));
+        circle.setAttribute("cy", "12");
+        circle.setAttribute("r", "4");
+        circle.setAttribute("fill", "#111111");
+        circle.setAttribute("opacity", "0");
+        circle.style.transition = "opacity 0.2s ease";
+        dotsGroup.appendChild(circle);
+        dotElements.push(circle);
+      }
+
+      const renderTransparentVideoFrame = () => {
+        if (!ctx || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+        }
+
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.drawImage(video, 0, 0, w, h);
+
+        try {
+          const frame = ctx.getImageData(0, 0, w, h);
+          const data = frame.data;
+
+          const cornerIndices = [
+            0,
+            (w - 1) * 4,
+            (Math.floor(h * 0.15) * w + 8) * 4,
+            (Math.floor(h * 0.15) * w + (w - 8)) * 4
+          ];
+          let bgSum = 0;
+          for (let c = 0; c < cornerIndices.length; c++) {
+            const ci = cornerIndices[c];
+            bgSum += (data[ci] + data[ci + 1] + data[ci + 2]) / 3;
+          }
+          const bgLuma = Math.max(225, bgSum / cornerIndices.length);
+          const fadeStart = bgLuma - 34;
+          const fullCut = bgLuma - 12;
+
+          const wmX = Math.floor(w * 0.72);
+          const wmY = Math.floor(h * 0.86);
+
+          for (let y = 0; y < h; y++) {
+            const rowOffset = y * w;
+            for (let x = 0; x < w; x++) {
+              const idx = (rowOffset + x) * 4;
+
+              if (x >= wmX && y >= wmY) {
+                data[idx + 3] = 0;
+                continue;
+              }
+
+              const r = data[idx];
+              const g = data[idx + 1];
+              const b = data[idx + 2];
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              const maxCh = Math.max(r, g, b);
+              const minCh = Math.min(r, g, b);
+              const sat = maxCh - minCh;
+
+              if (sat < 22 && luma >= fullCut) {
+                data[idx + 3] = 0;
+              } else if (sat < 24 && luma > fadeStart) {
+                const alphaRatio = 1 - (luma - fadeStart) / (fullCut - fadeStart);
+                data[idx + 3] = Math.round(data[idx + 3] * Math.max(0, Math.min(1, alphaRatio)));
+              }
+            }
+          }
+
+          ctx.putImageData(frame, 0, 0);
+        } catch (_err) {
+          // Fallback if browser blocks pixel read on file:// protocol
+        }
+      };
+
+      const syncVideoOverlay = () => {
+        if (window.__introCompleted) return;
+        renderTransparentVideoFrame();
+
+        const duration = video.duration && isFinite(video.duration) ? video.duration : 4.5;
+        const current = video.currentTime || 0;
+        const progress = Math.max(0, Math.min(1, current / duration));
+
+        const dotsToReveal = Math.ceil(progress * TOTAL_DOTS);
+        for (let i = 0; i < Math.min(TOTAL_DOTS, dotsToReveal); i++) {
+          dotElements[i].setAttribute("opacity", "1");
+        }
+
+        if (hiBubble && progress >= 0.72) {
+          hiBubble.classList.add("show-hi");
+        }
+
+        if (!video.ended) {
+          requestAnimationFrame(syncVideoOverlay);
+        }
+      };
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          setTimeout(finishAvatarIntroImmediately, 2500);
+        });
+      }
+
+      requestAnimationFrame(syncVideoOverlay);
+
+      setTimeout(() => {
+        if (!window.__introCompleted && video.paused && video.currentTime === 0) {
+          finishAvatarIntroImmediately();
+        }
+      }, 7000);
+    }
+
+    function switchPortfolioPage(pageNum) {
+      const p1 = document.getElementById("portfolio-page-1");
+      const p2 = document.getElementById("portfolio-page-2");
+      const nav1 = document.getElementById("nav-page-1");
+      const nav2 = document.getElementById("nav-page-2");
+      if (!p1 || !p2) return;
+
+      currentPortfolioPage = pageNum === 2 ? 2 : 1;
+
+      if (currentPortfolioPage === 1) {
+        p1.classList.remove("hidden");
+        p1.classList.add("block");
+        p2.classList.remove("block");
+        p2.classList.add("hidden");
+
+        if (nav1 && nav2) {
+          nav1.classList.add("border-obsidian", "bg-obsidian", "text-alabaster");
+          nav1.classList.remove("border-hairline", "bg-white", "text-obsidian");
+          nav2.classList.add("border-hairline", "bg-white", "text-obsidian");
+          nav2.classList.remove("border-obsidian", "bg-obsidian", "text-alabaster");
+        }
+        window.history.replaceState(null, "", "#page-1");
+      } else {
+        p1.classList.remove("block");
+        p1.classList.add("hidden");
+        p2.classList.remove("hidden");
+        p2.classList.add("block");
+
+        if (nav1 && nav2) {
+          nav2.classList.add("border-obsidian", "bg-obsidian", "text-alabaster");
+          nav2.classList.remove("border-hairline", "bg-white", "text-obsidian");
+          nav1.classList.add("border-hairline", "bg-white", "text-obsidian");
+          nav1.classList.remove("border-obsidian", "bg-obsidian", "text-alabaster");
+        }
+        window.history.replaceState(null, "", "#page-2");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      init3DButtons();
+      window.dispatchEvent(new Event("scroll"));
+    }
+
+    function initCircularProjectOrbit() {
+      const stage = document.getElementById("orbital-stage");
+      const track = document.getElementById("orbital-track");
+      const activeTitleEl = document.getElementById("orbit-active-title");
+      const activeTagEl = document.getElementById("orbit-active-tag");
+      if (!stage || !track) return;
+
+      track.innerHTML = "";
+      const cards = [];
+      const count = ORBITAL_PROJECT_SCREENSHOTS.length;
+      const stepDeg = 360 / count;
+
+      for (let i = 0; i < count; i++) {
+        const item = ORBITAL_PROJECT_SCREENSHOTS[i];
+        const safeTitle = escapeHtml(item.title);
+        const safeTag = escapeHtml(item.tag);
+        const shortTitle = escapeHtml(item.title.split("—")[0].trim());
+        const fallbackUrl = "https://placehold.co/960x600/111111/F7F6F2?text=" + encodeURIComponent(item.title);
+
+        const link = document.createElement("a");
+        link.href = item.githubUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "orbital-card";
+        link.title = `Open ${item.title} on GitHub`;
+
+        link.innerHTML = `
+          <div class="orbital-card-thumb">
+            <img
+              src="${escapeHtml(item.src)}"
+              alt="${safeTitle}"
+              draggable="false"
+              onerror="this.onerror=null; this.src='${escapeHtml(fallbackUrl)}';"
+            />
+            <div class="orbital-card-overlay">
+              <span class="rounded-full bg-white/95 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-obsidian shadow">
+                ${safeTag} • GitHub ↗
+              </span>
+              <h3 class="mt-3 font-display text-2xl font-extrabold uppercase tracking-tight text-white drop-shadow-md sm:text-4xl">
+                ${shortTitle}
+              </h3>
+              <p class="mt-1.5 max-w-md font-sans text-xs font-medium text-white/90 sm:text-sm">
+                ${safeTitle}
+              </p>
+            </div>
+          </div>
+        `;
+
+        link.addEventListener("mouseenter", () => {
+          orbitPaused = true;
+        });
+        link.addEventListener("mouseleave", () => {
+          const toggleBtn = document.getElementById("orbit-toggle-btn");
+          if (!toggleBtn || toggleBtn.dataset.manualPause !== "true") {
+            orbitPaused = false;
+          }
+        });
+
+        track.appendChild(link);
+        cards.push(link);
+      }
+
+      stage.addEventListener("pointerdown", (e) => {
+        isDraggingOrbit = true;
+        dragStartX = e.clientX;
+        dragStartAngle = targetOrbitAngle;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isDraggingOrbit) return;
+        const deltaX = e.clientX - dragStartX;
+        targetOrbitAngle = dragStartAngle + deltaX * 0.22;
+      });
+
+      window.addEventListener("pointerup", () => {
+        isDraggingOrbit = false;
+      });
+
+      stage.addEventListener(
+        "wheel",
+        (e) => {
+          if (Math.abs(e.deltaX) > 4 || e.shiftKey) {
+            e.preventDefault();
+            targetOrbitAngle -= (e.deltaX || e.deltaY) * 0.12;
+          }
+        },
+        { passive: false }
+      );
+
+      const animateOrbit = () => {
+        if (!orbitPaused && !isDraggingOrbit) {
+          targetOrbitAngle -= 0.14;
+        }
+        orbitAngle += (targetOrbitAngle - orbitAngle) * 0.08;
+
+        const stageW = stage.clientWidth || 1024;
+        const cardW = stageW < 640 ? 310 : stageW < 1024 ? 460 : 610;
+        const cylinderRadius = Math.round((cardW / 2) / Math.tan(Math.PI / count) + 46);
+
+        track.style.transform = `translateZ(${-cylinderRadius}px) rotateY(${orbitAngle.toFixed(2)}deg)`;
+
+        let frontIdx = 0;
+        let maxFrontScore = -Infinity;
+
+        for (let i = 0; i < count; i++) {
+          const itemAngle = i * stepDeg;
+          cards[i].style.transform = `rotateY(${itemAngle}deg) translateZ(${cylinderRadius}px)`;
+
+          const netRad = ((itemAngle + orbitAngle) * Math.PI) / 180;
+          const frontScore = Math.cos(netRad);
+          cards[i].style.opacity = frontScore < -0.25 ? "0" : String(Math.max(0.28, frontScore));
+
+          if (frontScore > maxFrontScore) {
+            maxFrontScore = frontScore;
+            frontIdx = i;
+          }
+        }
+
+        const activeItem = ORBITAL_PROJECT_SCREENSHOTS[frontIdx];
+        if (activeItem && activeTitleEl && activeTagEl) {
+          activeTitleEl.textContent = activeItem.title.split("—")[0].trim();
+          activeTagEl.textContent = `0${frontIdx + 1} / 0${count} • ${activeItem.tag}`;
+        }
+
+        orbitRafId = requestAnimationFrame(animateOrbit);
+      };
+
+      if (orbitRafId) cancelAnimationFrame(orbitRafId);
+      animateOrbit();
+    }
+
+    function toggleOrbitPause() {
+      const btn = document.getElementById("orbit-toggle-btn");
+      orbitPaused = !orbitPaused;
+      if (btn) {
+        btn.dataset.manualPause = orbitPaused ? "true" : "false";
+        btn.textContent = orbitPaused ? "Resume Orbit" : "Pause Orbit";
+      }
+    }
+
+    function nudgeOrbit(direction) {
+      const stepDeg = 360 / ORBITAL_PROJECT_SCREENSHOTS.length;
+      targetOrbitAngle -= direction * stepDeg;
+    }
+
+    // Edge-flood exterior white background removal (preserves white shirt & collar)
+    window.processHeroCutoutTransparency = function processHeroCutoutTransparency(img) {
+      if (!img || img.dataset.cutoutProcessed === "true" || !img.naturalWidth) return;
+      try {
+        const canvas = document.createElement("canvas");
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const data = imageData.data;
+
+        const isNearWhite = (idx) =>
+          data[idx] >= 242 && data[idx + 1] >= 242 && data[idx + 2] >= 242 && data[idx + 3] > 200;
+
+        const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+        const hasWhiteBackdrop = corners.some((idx) => isNearWhite(idx));
+        if (!hasWhiteBackdrop) {
+          img.dataset.cutoutProcessed = "true";
+          return;
+        }
+
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0;
+        let tail = 0;
+
+        const enqueue = (x, y) => {
+          if (x < 0 || x >= w || y < 0 || y >= h) return;
+          const pos = y * w + x;
+          if (visited[pos]) return;
+          visited[pos] = 1;
+          if (isNearWhite(pos * 4)) {
+            queue[tail++] = pos;
+          }
+        };
+
+        for (let x = 0; x < w; x++) {
+          enqueue(x, 0);
+          enqueue(x, h - 1);
+        }
+        for (let y = 0; y < h; y++) {
+          enqueue(0, y);
+          enqueue(w - 1, y);
+        }
+
+        while (head < tail) {
+          const pos = queue[head++];
+          data[pos * 4 + 3] = 0;
+          const x = pos % w;
+          const y = (pos - x) / w;
+          enqueue(x + 1, y);
+          enqueue(x - 1, y);
+          enqueue(x, y + 1);
+          enqueue(x, y - 1);
+        }
+
+        ctx.putImageData(imageData, 0, 0);
+        img.dataset.cutoutProcessed = "true";
+        img.src = canvas.toDataURL("image/png");
+      } catch (_err) {
+        img.dataset.cutoutProcessed = "true";
+      }
+    };
+
+    const initialHeroImg = document.getElementById("hero-photo-img");
+    if (initialHeroImg && initialHeroImg.complete && initialHeroImg.naturalWidth > 0) {
+      window.handlePortraitLoaded(initialHeroImg);
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-text");
+      if (!banner || !text) return;
+
+      text.textContent = msg;
+      banner.classList.remove("translate-y-24", "opacity-0");
+      banner.classList.add("translate-y-0", "opacity-100");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove("translate-y-0", "opacity-100");
+        banner.classList.add("translate-y-24", "opacity-0");
+      }, 2800);
+    }
+
+    function copyEmailAddress() {
+      const email = PORTFOLIO_DATA.profile.email;
+      const label = document.getElementById("copy-email-label");
+
+      const onSuccess = () => {
+        if (label) {
+          label.textContent = "Copied ✓";
+          setTimeout(() => {
+            label.textContent = "Copy Email";
+          }, 2200);
+        }
+        showToast("Copied " + email);
+      };
+
+      const tempInput = document.createElement("textarea");
+      tempInput.value = email;
+      tempInput.setAttribute("readonly", "");
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        onSuccess();
+      } catch (_err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(onSuccess).catch(() => {});
+        }
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function renderProjects(filter) {
+      const grid = document.getElementById("projects-grid");
+      if (!grid) return;
+
+      const list =
+        filter === "All"
+          ? PORTFOLIO_DATA.projects
+          : PORTFOLIO_DATA.projects.filter((p) => p.category === filter);
+
+      let html = "";
+      for (let i = 0; i < list.length; i++) {
+        const project = list[i];
+        const safeCategory = escapeHtml(project.category);
+        const safeTitle = escapeHtml(project.title);
+        const safeTagline = escapeHtml(project.tagline);
+        const safeDescription = escapeHtml(project.description);
+        const safeGithubUrl = escapeHtml(project.githubUrl);
+        const safeSlug = encodeURIComponent(String(project.slug ?? ""));
+
+        let badgesHtml = "";
+        for (let j = 0; j < project.techStack.length; j++) {
+          badgesHtml += `<span class="rounded-full bg-alabaster px-3 py-1 font-mono text-[11px] text-obsidian">${escapeHtml(project.techStack[j])}</span>`;
+        }
+
+        let metricsHtml = "";
+        for (let k = 0; k < project.metrics.length; k++) {
+          const m = project.metrics[k];
+          metricsHtml += `
+            <div class="rounded-2xl border border-hairline bg-alabaster/80 px-3.5 py-2.5">
+              <div class="font-mono text-[10px] uppercase text-inkMuted">${escapeHtml(m.label)}</div>
+              <div class="mt-0.5 font-display text-xs font-bold text-obsidian sm:text-sm">${escapeHtml(m.value)}</div>
+            </div>
+          `;
+        }
+
+        html += `
+          <article class="project-card flex flex-col justify-between rounded-3xl border border-hairline bg-white p-7 sm:p-9">
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="rounded-full bg-surface px-3.5 py-1 font-mono text-xs font-semibold text-obsidian">
+                  0${i + 1} / ${safeCategory.toUpperCase()}
+                </span>
+                <a
+                  href="${safeGithubUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-xs font-semibold text-inkMuted transition-colors hover:text-obsidian"
+                >
+                  GitHub ↗
+                </a>
+              </div>
+
+              <h3 class="mt-6 font-display text-2xl font-extrabold tracking-tight text-obsidian">
+                ${safeTitle}
+              </h3>
+              <p class="mt-1.5 font-mono text-xs font-medium text-accentOrange">
+                ${safeTagline}
+              </p>
+              <p class="mt-4 text-sm leading-relaxed text-inkMuted">
+                ${safeDescription}
+              </p>
+
+              <div class="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                ${metricsHtml}
+              </div>
+            </div>
+
+            <div class="mt-8 border-t border-hairline pt-6">
+              <div class="flex flex-wrap gap-1.5">
+                ${badgesHtml}
+              </div>
+
+              <div class="mt-6 flex items-center justify-between gap-3">
+                <div class="btn-3d-stage">
+                  <button
+                    type="button"
+                    onclick="openCaseStudyDrawer(decodeURIComponent('${safeSlug}'))"
+                    class="btn-3d rounded-full border border-obsidian bg-obsidian px-5 py-2.5 text-xs font-semibold text-alabaster hover:bg-accentOrange hover:border-accentOrange"
+                  >
+                    <span class="btn-3d-inner">
+                      <span>Inspect Architecture</span>
+                      <span>→</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      grid.innerHTML = html;
+      init3DButtons();
+    }
+
+    function filterProjects(category) {
+      activeCategory = category;
+      const pills = document.querySelectorAll(".filter-pill");
+      for (let i = 0; i < pills.length; i++) {
+        const pill = pills[i];
+        const isMatch = pill.dataset.filter === category;
+        if (isMatch) {
+          pill.classList.remove("border-hairline", "bg-white", "text-obsidian");
+          pill.classList.add("border-obsidian", "bg-obsidian", "text-alabaster");
+        } else {
+          pill.classList.remove("border-obsidian", "bg-obsidian", "text-alabaster");
+          pill.classList.add("border-hairline", "bg-white", "text-obsidian");
+        }
+      }
+      renderProjects(category);
+    }
+
+    function openCaseStudyDrawer(slug) {
+      const project = PORTFOLIO_DATA.projects.find((p) => p.slug === slug);
+      if (!project) return;
+
+      const backdrop = document.getElementById("case-study-backdrop");
+      const categoryEl = document.getElementById("drawer-category");
+      const contentEl = document.getElementById("case-study-content");
+      if (!backdrop || !categoryEl || !contentEl) return;
+
+      categoryEl.textContent = String(project.category ?? "").toUpperCase() + " // CASE STUDY";
+
+      let highlightsHtml = "";
+      for (let i = 0; i < project.highlights.length; i++) {
+        highlightsHtml += `<li class="flex items-start gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accentOrange"></span><span>${escapeHtml(project.highlights[i])}</span></li>`;
+      }
+
+      let stackHtml = "";
+      for (let j = 0; j < project.techStack.length; j++) {
+        stackHtml += `<span class="rounded-full border border-hairline bg-white px-3.5 py-1.5 font-mono text-xs text-obsidian">${escapeHtml(project.techStack[j])}</span>`;
+      }
+
+      contentEl.innerHTML = `
+        <h2 class="font-display text-2xl font-extrabold text-obsidian sm:text-3xl">${escapeHtml(project.title)}</h2>
+        <p class="mt-2 font-mono text-xs font-semibold text-accentOrange">${escapeHtml(project.tagline)}</p>
+        <p class="mt-5 text-sm leading-relaxed text-inkMuted sm:text-base">${escapeHtml(project.description)}</p>
+
+        <div class="mt-6">
+          ${project.architectureDiagram || ""}
+        </div>
+
+        <div class="mt-8">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-obsidian">KEY ENGINEERING HIGHLIGHTS</h3>
+          <ul class="mt-4 space-y-3 text-sm leading-relaxed text-obsidian">
+            ${highlightsHtml}
+          </ul>
+        </div>
+
+        <div class="mt-8 border-t border-hairline pt-6">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-obsidian">TECH STACK</h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${stackHtml}
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-6">
+          <a
+            href="${escapeHtml(project.githubUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-obsidian bg-obsidian px-6 py-3 font-mono text-xs font-semibold text-alabaster transition-colors hover:bg-accentOrange hover:border-accentOrange"
+          >
+            View Source on GitHub ↗
+          </a>
+          <button
+            type="button"
+            onclick="closeCaseStudyDrawer(); openContactModal();"
+            class="rounded-full border border-hairline bg-white px-6 py-3 font-mono text-xs font-semibold text-obsidian transition-colors hover:border-obsidian"
+          >
+            Discuss Similar Architecture
+          </button>
+        </div>
+      `;
+
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCaseStudyDrawer() {
+      const backdrop = document.getElementById("case-study-backdrop");
+      if (!backdrop) return;
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function renderExperiences() {
+      const container = document.getElementById("about-experience-list");
+      if (!container) return;
+
+      let html = "";
+      for (let i = 0; i < PORTFOLIO_DATA.experiences.length; i++) {
+        const exp = PORTFOLIO_DATA.experiences[i];
+        let bulletsHtml = "";
+        for (let j = 0; j < exp.bullets.length; j++) {
+          bulletsHtml += `<li>• ${escapeHtml(exp.bullets[j])}</li>`;
+        }
+        html += `
+          <div class="rounded-2xl border border-hairline bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-display text-base font-bold text-obsidian">${escapeHtml(exp.role)}</h4>
+              <span class="rounded-full bg-surface px-3 py-1 font-mono text-xs font-semibold text-obsidian">${escapeHtml(exp.period)}</span>
+            </div>
+            <p class="mt-1 font-mono text-xs font-semibold text-accentCobalt">${escapeHtml(exp.company)} • ${escapeHtml(exp.location)}</p>
+            <ul class="mt-3 space-y-2 text-xs leading-relaxed text-inkMuted sm:text-sm">
+              ${bulletsHtml}
+            </ul>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function openAboutDrawer() {
+      const backdrop = document.getElementById("about-drawer-backdrop");
+      if (!backdrop) return;
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeAboutDrawer() {
+      const backdrop = document.getElementById("about-drawer-backdrop");
+      if (!backdrop) return;
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function openContactModal() {
+      const backdrop = document.getElementById("contact-modal-backdrop");
+      if (!backdrop) return;
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeContactModal() {
+      const backdrop = document.getElementById("contact-modal-backdrop");
+      if (!backdrop) return;
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function submitContactForm(event) {
+      event.preventDefault();
+      const form = document.getElementById("contact-form");
+      const feedback = document.getElementById("contact-feedback");
+      if (!form || !feedback) return;
+
+      const formData = new FormData(form);
+      const name = String(formData.get("name") || "").trim();
+      const senderEmail = String(formData.get("email") || "").trim();
+      const inquiryType = String(formData.get("inquiryType") || "Hiring").trim();
+      const message = String(formData.get("message") || "").trim();
+
+      const subject = encodeURIComponent(`[${inquiryType}] Portfolio Inquiry from ${name}`);
+      const body = encodeURIComponent(
+        `Name: ${name}\nEmail: ${senderEmail}\nInquiry Type: ${inquiryType}\n\nDetails:\n${message}`
+      );
+      const mailtoLink = `mailto:${encodeURIComponent(PORTFOLIO_DATA.profile.email)}?subject=${subject}&body=${body}`;
+
+      window.location.href = mailtoLink;
+      feedback.classList.remove("hidden", "bg-surface", "text-obsidian", "bg-red-50", "text-red-800");
+      feedback.classList.add("bg-emerald-50", "text-emerald-800");
+      feedback.textContent = `Opening your email client to ${PORTFOLIO_DATA.profile.email}. You can also copy the address directly.`;
+      showToast("Opening email client");
+    }
+
+    function init3DButtons() {
+      const buttons = document.querySelectorAll(".btn-3d");
+      for (let i = 0; i < buttons.length; i++) {
+        const btn = buttons[i];
+        if (btn.dataset.tiltBound === "true") continue;
+        btn.dataset.tiltBound = "true";
+
+        btn.addEventListener("mousemove", (e) => {
+          const rect = btn.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rotateY = ((x / rect.width) - 0.5) * 14;
+          const rotateX = (0.5 - (y / rect.height)) * 14;
+
+          btn.style.setProperty("--glare-x", `${(x / rect.width) * 100}%`);
+          btn.style.setProperty("--glare-y", `${(y / rect.height) * 100}%`);
+          btn.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-2px)`;
+        });
+
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0px)";
+        });
+      }
+    }
+
+    function initHeroParallax() {
+      const hero = document.getElementById("hero-section");
+      const cutout = document.getElementById("hero-cutout-float");
+      if (!hero || !cutout) return;
+
+      hero.addEventListener("mousemove", (e) => {
+        const rect = hero.getBoundingClientRect();
+        const normX = (e.clientX - rect.left) / rect.width - 0.5;
+        const normY = (e.clientY - rect.top) / rect.height - 0.5;
+        cutout.style.marginRight = `${(-normX * 16).toFixed(1)}px`;
+        cutout.style.marginTop = `${(normY * 12).toFixed(1)}px`;
+      });
+
+      hero.addEventListener("mouseleave", () => {
+        cutout.style.marginRight = "0px";
+        cutout.style.marginTop = "0px";
+      });
+    }
+
+    function initSelfWritingText() {
+      document.documentElement.classList.add("js-ready");
+      const targets = document.querySelectorAll("[data-self-write]");
+      const prepared = [];
+
+      for (let i = 0; i < targets.length; i++) {
+        const el = targets[i];
+        if (el.dataset.charsPrepared === "true") continue;
+        el.dataset.charsPrepared = "true";
+
+        const rawText = el.textContent.trim().replace(/\s+/g, " ");
+        el.textContent = "";
+        const charSpans = [];
+
+        for (let c = 0; c < rawText.length; c++) {
+          const span = document.createElement("span");
+          span.className = "self-write-char";
+          span.textContent = rawText[c];
+          el.appendChild(span);
+          charSpans.push(span);
+        }
+
+        prepared.push({ el, charSpans, completed: false });
+      }
+
+      const updateWrittenProgress = () => {
+        const viewH = window.innerHeight || 800;
+        for (let i = 0; i < prepared.length; i++) {
+          const item = prepared[i];
+          if (item.completed) continue;
+
+          const rect = item.el.getBoundingClientRect();
+          const startTrigger = viewH * 0.92;
+          const endTrigger = viewH * 0.42;
+          const rawRatio = (startTrigger - rect.top) / (startTrigger - endTrigger);
+          const progress = Math.max(0, Math.min(1, rawRatio));
+          const charsToLight = Math.floor(progress * item.charSpans.length);
+
+          for (let c = 0; c < item.charSpans.length; c++) {
+            if (c < charsToLight) {
+              item.charSpans[c].classList.add("written");
+            }
+          }
+
+          if (progress >= 1) {
+            item.completed = true;
+          }
+        }
+      };
+
+      window.addEventListener("scroll", updateWrittenProgress, { passive: true });
+      window.addEventListener("resize", updateWrittenProgress, { passive: true });
+      updateWrittenProgress();
+    }
+
+    function initSerpentineSnake() {
+      const bindSnakeToContainer = (containerId, pathId, headId) => {
+        const journey = document.getElementById(containerId);
+        const snakePath = document.getElementById(pathId);
+        const snakeHead = document.getElementById(headId);
+        if (!journey || !snakePath || !snakeHead) return;
+
+        const totalLength = snakePath.getTotalLength();
+        snakePath.style.strokeDasharray = `${totalLength}`;
+        snakePath.style.strokeDashoffset = `${totalLength}`;
+
+        const updateSnakeOnScroll = () => {
+          const rect = journey.getBoundingClientRect();
+          if (rect.height <= 0) return;
+
+          const viewH = window.innerHeight || 800;
+          const scrolled = viewH * 0.65 - rect.top;
+          const maxScroll = Math.max(1, rect.height);
+          const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
+
+          const drawLen = totalLength * progress;
+          snakePath.style.strokeDashoffset = `${totalLength - drawLen}`;
+
+          const pt = snakePath.getPointAtLength(drawLen);
+          snakeHead.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+        };
+
+        window.addEventListener("scroll", updateSnakeOnScroll, { passive: true });
+        window.addEventListener("resize", updateSnakeOnScroll, { passive: true });
+        updateSnakeOnScroll();
+      };
+
+      bindSnakeToContainer("snake-journey", "snake-path", "snake-head");
+      bindSnakeToContainer("work", "snake-path-page-2", "snake-head-page-2");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCaseStudyDrawer();
+        closeAboutDrawer();
+        closeContactModal();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initCircularProjectOrbit();
+      renderProjects("All");
+      renderExperiences();
+      init3DButtons();
+      initHeroParallax();
+      initSelfWritingText();
+      initSerpentineSnake();
+      if (window.location.hash === "#page-2" || window.location.hash === "#work") {
+        finishAvatarIntroImmediately();
+        switchPortfolioPage(2);
+      } else {
+        runWalkingAvatarIntro();
+      }
+    });
+  </script>
+</body>
+</html>
